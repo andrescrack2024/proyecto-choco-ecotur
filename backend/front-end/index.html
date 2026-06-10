@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTur API - Cliente Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .sidebar button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .sidebar button:hover {
+            background: #764ba2;
+        }
+
+        .sidebar button.active {
+            background: #764ba2;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+        }
+
+        .btn.secondary {
+            background: #6c757d;
+        }
+
+        .btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .response {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+
+        .response pre {
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .alert.success {
+            border-left-color: #28a745;
+        }
+
+        .alert.error {
+            border-left-color: #dc3545;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #f9f9f9;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2,
+            .grid-3,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: none;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .loading.active {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 EcoTur API - Cliente Web</h1>
+            <p>Sistema de Microservicios para Gestión de Ecoturismo</p>
+            <p><strong>API URL:</strong> <code>http://localhost:8000/api</code></p>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h3>Menú</h3>
+                <button onclick="showSection('usuarios')" class="nav-btn active">👥 Usuarios</button>
+                <button onclick="showSection('reservas')" class="nav-btn">📅 Reservas</button>
+                <button onclick="showSection('resenas')" class="nav-btn">⭐ Reseñas</button>
+                <button onclick="showSection('comentarios')" class="nav-btn">💬 Comentarios</button>
+                <button onclick="showSection('mensajes')" class="nav-btn">✉️ Mensajes</button>
+                <button onclick="showSection('servicios')" class="nav-btn">🏷️ Servicios</button>
+                <button onclick="showSection('utilidades')" class="nav-btn">🛠️ Utilidades</button>
+            </aside>
+
+            <main class="content">
+                <!-- SECCIÓN USUARIOS -->
+                <section id="usuarios" class="section active">
+                    <h2>👥 Gestión de Usuarios</h2>
+                    
+                    <div class="form-group">
+                        <label><strong>Selecciona una acción:</strong></label>
+                        <select id="usuarioAccion" onchange="mostrarFormuarioUsuario()">
+                            <option value="registrar">Registrar Usuario</option>
+                            <option value="listar">Listar Usuarios</option>
+                            <option value="obtener">Obtener Usuario</option>
+                            <option value="actualizar">Actualizar Usuario</option>
+                            <option value="eliminar">Eliminar Usuario</option>
+                            <option value="login">Login</option>
+                            <option value="aprobar">Aprobar/Rechazar Operador</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioUsuario"></div>
+                    <div id="responseUsuario" class="response" style="display:none;"></div>
+                </section>
+
+                <!-- SECCIÓN RESERVAS -->
+                <section id="reservas" class="section">
+                    <h2>📅 Motor de Reservas</h2>
+                    
+                    <div class="form-group">
+                        <label><strong>Selecciona una acción:</strong></label>
+                        <select id="reservaAccion" onchange="mostrarFormuarioReserva()">
+                            <option value="crear">Crear Reserva</option>
+                            <option value="listar">Listar Reservas</option>
+                            <option value="obtener">Obtener Reserva</option>
+                            <option value="actualizar">Actualizar Reserva</option>
+                            <option value="cancelar">Cancelar Reserva</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioReserva"></div>
+                    <div id="responseReserva" class="response" style="display:none;"></div>
+                </section>
+
+                <!-- SECCIÓN RESEÑAS -->
+                <section id="resenas" class="section">
+                    <h2>⭐ Sistema de Reseñas</h2>
+                    
+                    <div class="form-group">
+                        <label><strong>Selecciona una acción:</strong></label>
+                        <select id="resenaAccion" onchange="mostrarFormuarioResena()">
+                            <option value="crear">Crear Reseña</option>
+                            <option value="listar">Listar Reseñas</option>
+                            <option value="obtener">Obtener Reseña</option>
+                            <option value="promedio">Obtener Promedio de Operador</option>
+                            <option value="actualizar">Actualizar Reseña</option>
+                            <option value="eliminar">Eliminar Reseña</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioResena"></div>
+                    <div id="responseResena" class="response" style="display:none;"></div>
+                </section>
+
+                <!-- SECCIÓN COMENTARIOS -->
+                <section id="comentarios" class="section">
+                    <h2>💬 Sistema de Comentarios</h2>
+                    
+                    <div class="form-group">
+                        <label><strong>Selecciona una acción:</strong></label>
+                        <select id="comentarioAccion" onchange="mostrarFormuarioComentario()">
+                            <option value="crear">Crear Comentario</option>
+                            <option value="listar">Listar Comentarios</option>
+                            <option value="obtener">Obtener Comentario</option>
+                            <option value="actualizar">Actualizar Comentario</option>
+                            <option value="eliminar">Eliminar Comentario</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioComentario"></div>
+                    <div id="responseComentario" class="response" style="display:none;"></div>
+                </section>
+
+                <!-- SECCIÓN MENSAJES -->
+                <section id="mensajes" class="section">
+                    <h2>✉️ Sistema de Mensajes Directos</h2>
+                    
+                    <div class="form-group">
+                        <label><strong>Selecciona una acción:</strong></label>
+                        <select id="mensajeAccion" onchange="mostrarFormuarioMensaje()">
+                            <option value="enviar">Enviar Mensaje</option>
+                            <option value="conversacion">Obtener Conversación</option>
+                            <option value="inbox">Obtener Bandeja de Entrada</option>
+                            <option value="enviados">Obtener Mensajes Enviados</option>
+                            <option value="obtener">Obtener Mensaje</option>
+                            <option value="marcar">Marcar como Leído</option>
+                            <option value="eliminar">Eliminar Mensaje</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioMensaje"></div>
+                    <div id="responseMensaje" class="response" style="display:none;"></div>
+                </section>
+
+                <!-- SECCIÓN SERVICIOS -->
+                <section id="servicios" class="section">
+                    <h2>🏷️ Gestión de Servicios (Operadores)</h2>
+                    <div class="form-group">
+                        <label><strong>Selecciona una acción:</strong></label>
+                        <select id="servicioAccion" onchange="mostrarFormuarioServicio()">
+                            <option value="crear">Crear Servicio</option>
+                            <option value="listar">Listar Servicios</option>
+                            <option value="obtener">Obtener Servicio</option>
+                            <option value="actualizar">Actualizar Servicio</option>
+                            <option value="eliminar">Eliminar Servicio</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioServicio"></div>
+                    <div id="responseServicio" class="response" style="display:none;"></div>
+                </section>
+
+                <!-- SECCIÓN UTILIDADES -->
+                <section id="utilidades" class="section">
+                    <h2>🛠️ Utilidades</h2>
+                    
+                    <h3 style="margin-top: 20px; color: #667eea;">Health Check</h3>
+                    <button class="btn" onclick="verificarHealth()">Verificar Salud del API</button>
+
+                    <h3 style="margin-top: 20px; color: #667eea;">Estadísticas (Requerimientos Especiales)</h3>
+                    <p>Aquí puedes hacer llamadas personalizadas a la API para obtener estadísticas.</p>
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label>Obtener Operadores Pendientes</label>
+                        <button class="btn" onclick="obtenerOperadoresPendientes()">Cargar Operadores Pendientes</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Obtener Usuarios por Rol</label>
+                        <select id="rolFiltro">
+                            <option value="tourist">Tourist</option>
+                            <option value="operator">Operator</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button class="btn" onclick="obtenerPorRol()" style="margin-top: 5px;">Cargar Usuarios</button>
+                    </div>
+
+                    <h3 style="margin-top: 30px; color: #667eea;">Información de la API</h3>
+                    <div class="alert alert-info">
+                        <p><strong>Base URL:</strong> http://localhost:8000/api</p>
+                        <p><strong>Documentación Swagger:</strong> http://localhost:8000/api/docs</p>
+                        <p><strong>Documentación ReDoc:</strong> http://localhost:8000/api/redoc</p>
+                    </div>
+
+                    <div id="responseUtilidades" class="response" style="display:none;"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api';
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // USUARIOS
+        function mostrarFormuarioUsuario() {
+            const accion = document.getElementById('usuarioAccion').value;
+            const formulario = document.getElementById('formularioUsuario');
+            const response = document.getElementById('responseUsuario');
+            response.style.display = 'none';
+
+            switch(accion) {
+                case 'registrar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" placeholder="usuario@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre Completo</label>
+                            <input type="text" id="fullName" placeholder="Juan Pérez">
+                        </div>
+                        <div class="form-group">
+                            <label>Teléfono</label>
+                            <input type="tel" id="phone" placeholder="1234567890">
+                        </div>
+                        <div class="form-group">
+                            <label>Rol</label>
+                            <select id="role">
+                                <option value="tourist">Tourist</option>
+                                <option value="operator">Operator</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña</label>
+                            <input type="password" id="password" placeholder="Contraseña segura">
+                        </div>
+                        <button class="btn" onclick="registrarUsuario()">Registrar</button>
+                    `;
+                    break;
+
+                case 'listar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>Rol (opcional)</label>
+                            <select id="roleFilter">
+                                <option value="">Todos</option>
+                                <option value="tourist">Tourist</option>
+                                <option value="operator">Operator</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado (opcional)</label>
+                            <select id="statusFilter">
+                                <option value="">Todos</option>
+                                <option value="active">Active</option>
+                                <option value="pending">Pending</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="blocked">Blocked</option>
+                            </select>
+                        </div>
+                        <button class="btn" onclick="listarUsuarios()">Listar</button>
+                    `;
+                    break;
+
+                case 'obtener':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Usuario</label>
+                            <input type="text" id="userId" placeholder="507f1f77bcf86cd799439011">
+                        </div>
+                        <button class="btn" onclick="obtenerUsuario()">Obtener</button>
+                    `;
+                    break;
+
+                case 'actualizar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Usuario</label>
+                            <input type="text" id="userIdUpdate" placeholder="507f1f77bcf86cd799439011">
+                        </div>
+                        <div class="form-group">
+                            <label>Email (opcional)</label>
+                            <input type="email" id="emailUpdate">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre Completo (opcional)</label>
+                            <input type="text" id="fullNameUpdate">
+                        </div>
+                        <div class="form-group">
+                            <label>Teléfono (opcional)</label>
+                            <input type="tel" id="phoneUpdate">
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña (opcional)</label>
+                            <input type="password" id="passwordUpdate">
+                        </div>
+                        <button class="btn" onclick="actualizarUsuario()">Actualizar</button>
+                    `;
+                    break;
+
+                case 'eliminar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Usuario</label>
+                            <input type="text" id="userIdDelete" placeholder="507f1f77bcf86cd799439011">
+                        </div>
+                        <button class="btn" onclick="eliminarUsuario()">Eliminar</button>
+                    `;
+                    break;
+
+                case 'login':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="loginEmail" placeholder="usuario@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña</label>
+                            <input type="password" id="loginPassword" placeholder="Contraseña">
+                        </div>
+                        <button class="btn" onclick="loginUsuario()">Login</button>
+                    `;
+                    break;
+
+                case 'aprobar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Operador</label>
+                            <input type="text" id="operatorId" placeholder="507f1f77bcf86cd799439011">
+                        </div>
+                        <div class="form-group">
+                            <label>Acción</label>
+                            <select id="approvalAction">
+                                <option value="approve">Aprobar</option>
+                                <option value="reject">Rechazar</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Razón (si rechaza)</label>
+                            <textarea id="rejectionReason" placeholder="Especificar razón del rechazo..."></textarea>
+                        </div>
+                        <button class="btn" onclick="aprobarOperador()">Enviar</button>
+                    `;
+                    break;
+            }
+        }
+
+        async function registrarUsuario() {
+            const data = {
+                email: document.getElementById('email').value,
+                full_name: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                role: document.getElementById('role').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/users/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseUsuario');
+            } catch (error) {
+                mostrarError(error, 'responseUsuario');
+            }
+        }
+
+        async function listarUsuarios() {
+            const role = document.getElementById('roleFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            let url = `${API_URL}/users/`;
+            const params = new URLSearchParams();
+            if (role) params.append('role', role);
+            if (status) params.append('status_filter', status);
+            if (params.toString()) url += '?' + params.toString();
+
+            try {
+                const response = await fetch(url);
+                mostrarRespuesta(response, 'responseUsuario');
+            } catch (error) {
+                mostrarError(error, 'responseUsuario');
+            }
+        }
+
+        async function obtenerUsuario() {
+            const userId = document.getElementById('userId').value;
+            try {
+                const response = await fetch(`${API_URL}/users/${userId}`);
+                mostrarRespuesta(response, 'responseUsuario');
+            } catch (error) {
+                mostrarError(error, 'responseUsuario');
+            }
+        }
+
+        async function actualizarUsuario() {
+            const data = {};
+            if (document.getElementById('emailUpdate').value) data.email = document.getElementById('emailUpdate').value;
+            if (document.getElementById('fullNameUpdate').value) data.full_name = document.getElementById('fullNameUpdate').value;
+            if (document.getElementById('phoneUpdate').value) data.phone = document.getElementById('phoneUpdate').value;
+            if (document.getElementById('passwordUpdate').value) data.password = document.getElementById('passwordUpdate').value;
+
+            const userId = document.getElementById('userIdUpdate').value;
+
+            try {
+                const response = await fetch(`${API_URL}/users/${userId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseUsuario');
+            } catch (error) {
+                mostrarError(error, 'responseUsuario');
+            }
+        }
+
+        async function eliminarUsuario() {
+            const userId = document.getElementById('userIdDelete').value;
+            if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/users/${userId}`, { method: 'DELETE' });
+                mostrarRespuesta(response, 'responseUsuario');
+            } catch (error) {
+                mostrarError(error, 'responseUsuario');
+            }
+        }
+
+        async function loginUsuario() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/users/login?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`, {
+                    method: 'POST'
+                });
+                mostrarRespuesta(response, 'responseUsuario');
+            } catch (error) {
+                mostrarError(error, 'responseUsuario');
+            }
+        }
+
+        async function aprobarOperador() {
+            const data = {
+                operator_id: document.getElementById('operatorId').value,
+                action: document.getElementById('approvalAction').value,
+                reason: document.getElementById('rejectionReason').value || undefined
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/users/operators/approval`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseUsuario');
+            } catch (error) {
+                mostrarError(error, 'responseUsuario');
+            }
+        }
+
+        // RESERVAS
+        function mostrarFormuarioReserva() {
+            const accion = document.getElementById('reservaAccion').value;
+            const formulario = document.getElementById('formularioReserva');
+            const response = document.getElementById('responseReserva');
+            response.style.display = 'none';
+
+            switch(accion) {
+                case 'crear':
+                    formulario.innerHTML = `
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>ID del Turista</label>
+                                <input type="text" id="touristId" placeholder="507f1f77bcf86cd799439011">
+                            </div>
+                            <div class="form-group">
+                                <label>ID del Operador</label>
+                                <input type="text" id="operatorIdRes" placeholder="507f1f77bcf86cd799439012">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre del Servicio</label>
+                            <input type="text" id="serviceName" placeholder="Senderismo en la Montaña">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción del Servicio</label>
+                            <textarea id="serviceDesc" placeholder="Tour guiado de 6 horas..."></textarea>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Check-in</label>
+                                <input type="datetime-local" id="checkIn">
+                            </div>
+                            <div class="form-group">
+                                <label>Check-out</label>
+                                <input type="datetime-local" id="checkOut">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Número de Personas</label>
+                                <input type="number" id="numPeople" placeholder="4" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Precio Total</label>
+                                <input type="number" id="totalPrice" placeholder="200.50" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Solicitudes Especiales</label>
+                            <textarea id="specialRequests" placeholder="Alérgico a frutos secos..."></textarea>
+                        </div>
+                        <button class="btn" onclick="crearReserva()">Crear Reserva</button>
+                    `;
+                    break;
+
+                case 'listar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Turista (opcional)</label>
+                            <input type="text" id="touristIdFilter" placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label>ID del Operador (opcional)</label>
+                            <input type="text" id="operatorIdFilter" placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label>Estado (opcional)</label>
+                            <select id="statusFilter">
+                                <option value="">Todos</option>
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="cancelled">Cancelled</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <button class="btn" onclick="listarReservas()">Listar</button>
+                    `;
+                    break;
+
+                case 'obtener':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID de la Reserva</label>
+                            <input type="text" id="reservaId" placeholder="507f1f77bcf86cd799439013">
+                        </div>
+                        <button class="btn" onclick="obtenerReserva()">Obtener</button>
+                    `;
+                    break;
+
+                case 'actualizar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID de la Reserva</label>
+                            <input type="text" id="reservaIdUpdate" placeholder="507f1f77bcf86cd799439013">
+                        </div>
+                        <div class="form-group">
+                            <label>Estado (opcional)</label>
+                            <select id="statusUpdate">
+                                <option value="">Seleccionar</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="cancelled">Cancelled</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Solicitudes Especiales (opcional)</label>
+                            <textarea id="specialRequestsUpdate" placeholder=""></textarea>
+                        </div>
+                        <button class="btn" onclick="actualizarReserva()">Actualizar</button>
+                    `;
+                    break;
+
+                case 'cancelar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID de la Reserva</label>
+                            <input type="text" id="reservaIdCancel" placeholder="507f1f77bcf86cd799439013">
+                        </div>
+                        <button class="btn" onclick="cancelarReserva()">Cancelar</button>
+                    `;
+                    break;
+            }
+        }
+
+        async function crearReserva() {
+            const data = {
+                tourist_id: document.getElementById('touristId').value,
+                operator_id: document.getElementById('operatorIdRes').value,
+                service_name: document.getElementById('serviceName').value,
+                service_description: document.getElementById('serviceDesc').value,
+                check_in: document.getElementById('checkIn').value + ':00',
+                check_out: document.getElementById('checkOut').value + ':00',
+                number_of_people: parseInt(document.getElementById('numPeople').value),
+                total_price: parseFloat(document.getElementById('totalPrice').value),
+                special_requests: document.getElementById('specialRequests').value || undefined
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/reservations/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseReserva');
+            } catch (error) {
+                mostrarError(error, 'responseReserva');
+            }
+        }
+
+        async function listarReservas() {
+            const touristId = document.getElementById('touristIdFilter').value;
+            const operatorId = document.getElementById('operatorIdFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            let url = `${API_URL}/reservations/`;
+            const params = new URLSearchParams();
+            if (touristId) params.append('tourist_id', touristId);
+            if (operatorId) params.append('operator_id', operatorId);
+            if (status) params.append('status', status);
+            if (params.toString()) url += '?' + params.toString();
+
+            try {
+                const response = await fetch(url);
+                mostrarRespuesta(response, 'responseReserva');
+            } catch (error) {
+                mostrarError(error, 'responseReserva');
+            }
+        }
+
+        async function obtenerReserva() {
+            const reservaId = document.getElementById('reservaId').value;
+            try {
+                const response = await fetch(`${API_URL}/reservations/${reservaId}`);
+                mostrarRespuesta(response, 'responseReserva');
+            } catch (error) {
+                mostrarError(error, 'responseReserva');
+            }
+        }
+
+        async function actualizarReserva() {
+            const data = {};
+            if (document.getElementById('statusUpdate').value) data.status = document.getElementById('statusUpdate').value;
+            if (document.getElementById('specialRequestsUpdate').value) data.special_requests = document.getElementById('specialRequestsUpdate').value;
+
+            const reservaId = document.getElementById('reservaIdUpdate').value;
+
+            try {
+                const response = await fetch(`${API_URL}/reservations/${reservaId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseReserva');
+            } catch (error) {
+                mostrarError(error, 'responseReserva');
+            }
+        }
+
+        async function cancelarReserva() {
+            const reservaId = document.getElementById('reservaIdCancel').value;
+            if (!confirm('¿Estás seguro de que deseas cancelar esta reserva?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/reservations/${reservaId}`, { method: 'DELETE' });
+                mostrarRespuesta(response, 'responseReserva');
+            } catch (error) {
+                mostrarError(error, 'responseReserva');
+            }
+        }
+
+        // RESEÑAS
+        function mostrarFormuarioResena() {
+            const accion = document.getElementById('resenaAccion').value;
+            const formulario = document.getElementById('formularioResena');
+            const response = document.getElementById('responseResena');
+            response.style.display = 'none';
+
+            switch(accion) {
+                case 'crear':
+                    formulario.innerHTML = `
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>ID del Turista</label>
+                                <input type="text" id="touristIdRev" placeholder="507f1f77bcf86cd799439011">
+                            </div>
+                            <div class="form-group">
+                                <label>ID del Operador</label>
+                                <input type="text" id="operatorIdRev" placeholder="507f1f77bcf86cd799439012">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre del Servicio</label>
+                            <input type="text" id="serviceNameRev" placeholder="Senderismo en la Montaña">
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Calificación (1-5)</label>
+                                <select id="rating">
+                                    <option value="1">1 - Muy Malo</option>
+                                    <option value="2">2 - Malo</option>
+                                    <option value="3">3 - Regular</option>
+                                    <option value="4">4 - Bueno</option>
+                                    <option value="5">5 - Excelente</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Título</label>
+                                <input type="text" id="titleRev" placeholder="Excelente experiencia">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea id="descRev" placeholder="El guía fue muy profesional..."></textarea>
+                        </div>
+                        <button class="btn" onclick="crearResena()">Crear Reseña</button>
+                    `;
+                    break;
+
+                case 'listar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Operador (opcional)</label>
+                            <input type="text" id="operatorIdRevFilter" placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre del Servicio (opcional)</label>
+                            <input type="text" id="serviceNameRevFilter" placeholder="">
+                        </div>
+                        <button class="btn" onclick="listarResenas()">Listar</button>
+                    `;
+                    break;
+
+                case 'obtener':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID de la Reseña</label>
+                            <input type="text" id="revId" placeholder="507f1f77bcf86cd799439014">
+                        </div>
+                        <button class="btn" onclick="obtenerResena()">Obtener</button>
+                    `;
+                    break;
+
+                case 'promedio':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Operador</label>
+                            <input type="text" id="operatorIdAvg" placeholder="507f1f77bcf86cd799439012">
+                        </div>
+                        <button class="btn" onclick="obtenerPromedioOperador()">Obtener Promedio</button>
+                    `;
+                    break;
+
+                case 'actualizar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID de la Reseña</label>
+                            <input type="text" id="revIdUpdate" placeholder="507f1f77bcf86cd799439014">
+                        </div>
+                        <div class="form-group">
+                            <label>Calificación (opcional)</label>
+                            <select id="ratingUpdate">
+                                <option value="">Seleccionar</option>
+                                <option value="1">1 - Muy Malo</option>
+                                <option value="2">2 - Malo</option>
+                                <option value="3">3 - Regular</option>
+                                <option value="4">4 - Bueno</option>
+                                <option value="5">5 - Excelente</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Título (opcional)</label>
+                            <input type="text" id="titleRevUpdate">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción (opcional)</label>
+                            <textarea id="descRevUpdate"></textarea>
+                        </div>
+                        <button class="btn" onclick="actualizarResena()">Actualizar</button>
+                    `;
+                    break;
+
+                case 'eliminar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID de la Reseña</label>
+                            <input type="text" id="revIdDelete" placeholder="507f1f77bcf86cd799439014">
+                        </div>
+                        <button class="btn" onclick="eliminarResena()">Eliminar</button>
+                    `;
+                    break;
+            }
+        }
+
+        async function crearResena() {
+            const data = {
+                tourist_id: document.getElementById('touristIdRev').value,
+                operator_id: document.getElementById('operatorIdRev').value,
+                service_name: document.getElementById('serviceNameRev').value,
+                rating: parseInt(document.getElementById('rating').value),
+                title: document.getElementById('titleRev').value,
+                description: document.getElementById('descRev').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/reviews/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseResena');
+            } catch (error) {
+                mostrarError(error, 'responseResena');
+            }
+        }
+
+        async function listarResenas() {
+            const operatorId = document.getElementById('operatorIdRevFilter').value;
+            const serviceName = document.getElementById('serviceNameRevFilter').value;
+            let url = `${API_URL}/reviews/`;
+            const params = new URLSearchParams();
+            if (operatorId) params.append('operator_id', operatorId);
+            if (serviceName) params.append('service_name', serviceName);
+            if (params.toString()) url += '?' + params.toString();
+
+            try {
+                const response = await fetch(url);
+                mostrarRespuesta(response, 'responseResena');
+            } catch (error) {
+                mostrarError(error, 'responseResena');
+            }
+        }
+
+        async function obtenerResena() {
+            const revId = document.getElementById('revId').value;
+            try {
+                const response = await fetch(`${API_URL}/reviews/${revId}`);
+                mostrarRespuesta(response, 'responseResena');
+            } catch (error) {
+                mostrarError(error, 'responseResena');
+            }
+        }
+
+        async function obtenerPromedioOperador() {
+            const operatorId = document.getElementById('operatorIdAvg').value;
+            try {
+                const response = await fetch(`${API_URL}/reviews/operator/${operatorId}/average`);
+                mostrarRespuesta(response, 'responseResena');
+            } catch (error) {
+                mostrarError(error, 'responseResena');
+            }
+        }
+
+        async function actualizarResena() {
+            const data = {};
+            if (document.getElementById('ratingUpdate').value) data.rating = parseInt(document.getElementById('ratingUpdate').value);
+            if (document.getElementById('titleRevUpdate').value) data.title = document.getElementById('titleRevUpdate').value;
+            if (document.getElementById('descRevUpdate').value) data.description = document.getElementById('descRevUpdate').value;
+
+            const revId = document.getElementById('revIdUpdate').value;
+
+            try {
+                const response = await fetch(`${API_URL}/reviews/${revId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseResena');
+            } catch (error) {
+                mostrarError(error, 'responseResena');
+            }
+        }
+
+        async function eliminarResena() {
+            const revId = document.getElementById('revIdDelete').value;
+            if (!confirm('¿Estás seguro de que deseas eliminar esta reseña?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/reviews/${revId}`, { method: 'DELETE' });
+                mostrarRespuesta(response, 'responseResena');
+            } catch (error) {
+                mostrarError(error, 'responseResena');
+            }
+        }
+
+        // COMENTARIOS
+        function mostrarFormuarioComentario() {
+            const accion = document.getElementById('comentarioAccion').value;
+            const formulario = document.getElementById('formularioComentario');
+            const response = document.getElementById('responseComentario');
+            response.style.display = 'none';
+
+            switch(accion) {
+                case 'crear':
+                    formulario.innerHTML = `
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>ID del Turista</label>
+                                <input type="text" id="touristIdCom" placeholder="507f1f77bcf86cd799439011">
+                            </div>
+                            <div class="form-group">
+                                <label>ID del Operador</label>
+                                <input type="text" id="operatorIdCom" placeholder="507f1f77bcf86cd799439012">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre del Servicio</label>
+                            <input type="text" id="serviceNameCom" placeholder="Kayaking en el Río">
+                        </div>
+                        <div class="form-group">
+                            <label>Contenido</label>
+                            <textarea id="contentCom" placeholder="¿Incluye equipo de seguridad?"></textarea>
+                        </div>
+                        <button class="btn" onclick="crearComentario()">Crear Comentario</button>
+                    `;
+                    break;
+
+                case 'listar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Operador (opcional)</label>
+                            <input type="text" id="operatorIdComFilter" placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre del Servicio (opcional)</label>
+                            <input type="text" id="serviceNameComFilter" placeholder="">
+                        </div>
+                        <button class="btn" onclick="listarComentarios()">Listar</button>
+                    `;
+                    break;
+
+                case 'obtener':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Comentario</label>
+                            <input type="text" id="comId" placeholder="507f1f77bcf86cd799439015">
+                        </div>
+                        <button class="btn" onclick="obtenerComentario()">Obtener</button>
+                    `;
+                    break;
+
+                case 'actualizar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Comentario</label>
+                            <input type="text" id="comIdUpdate" placeholder="507f1f77bcf86cd799439015">
+                        </div>
+                        <div class="form-group">
+                            <label>Contenido</label>
+                            <textarea id="contentComUpdate"></textarea>
+                        </div>
+                        <button class="btn" onclick="actualizarComentario()">Actualizar</button>
+                    `;
+                    break;
+
+                case 'eliminar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Comentario</label>
+                            <input type="text" id="comIdDelete" placeholder="507f1f77bcf86cd799439015">
+                        </div>
+                        <button class="btn" onclick="eliminarComentario()">Eliminar</button>
+                    `;
+                    break;
+            }
+        }
+
+        async function crearComentario() {
+            const data = {
+                tourist_id: document.getElementById('touristIdCom').value,
+                operator_id: document.getElementById('operatorIdCom').value,
+                service_name: document.getElementById('serviceNameCom').value,
+                content: document.getElementById('contentCom').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/comments/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseComentario');
+            } catch (error) {
+                mostrarError(error, 'responseComentario');
+            }
+        }
+
+        async function listarComentarios() {
+            const operatorId = document.getElementById('operatorIdComFilter').value;
+            const serviceName = document.getElementById('serviceNameComFilter').value;
+            let url = `${API_URL}/comments/`;
+            const params = new URLSearchParams();
+            if (operatorId) params.append('operator_id', operatorId);
+            if (serviceName) params.append('service_name', serviceName);
+            if (params.toString()) url += '?' + params.toString();
+
+            try {
+                const response = await fetch(url);
+                mostrarRespuesta(response, 'responseComentario');
+            } catch (error) {
+                mostrarError(error, 'responseComentario');
+            }
+        }
+
+        async function obtenerComentario() {
+            const comId = document.getElementById('comId').value;
+            try {
+                const response = await fetch(`${API_URL}/comments/${comId}`);
+                mostrarRespuesta(response, 'responseComentario');
+            } catch (error) {
+                mostrarError(error, 'responseComentario');
+            }
+        }
+
+        async function actualizarComentario() {
+            const data = { content: document.getElementById('contentComUpdate').value };
+            const comId = document.getElementById('comIdUpdate').value;
+
+            try {
+                const response = await fetch(`${API_URL}/comments/${comId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseComentario');
+            } catch (error) {
+                mostrarError(error, 'responseComentario');
+            }
+        }
+
+        async function eliminarComentario() {
+            const comId = document.getElementById('comIdDelete').value;
+            if (!confirm('¿Estás seguro de que deseas eliminar este comentario?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/comments/${comId}`, { method: 'DELETE' });
+                mostrarRespuesta(response, 'responseComentario');
+            } catch (error) {
+                mostrarError(error, 'responseComentario');
+            }
+        }
+
+        // MENSAJES
+        function mostrarFormuarioMensaje() {
+            const accion = document.getElementById('mensajeAccion').value;
+            const formulario = document.getElementById('formularioMensaje');
+            const response = document.getElementById('responseMensaje');
+            response.style.display = 'none';
+
+            switch(accion) {
+                case 'enviar':
+                    formulario.innerHTML = `
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>ID del Remitente (Turista)</label>
+                                <input type="text" id="senderId" placeholder="507f1f77bcf86cd799439011">
+                            </div>
+                            <div class="form-group">
+                                <label>ID del Destinatario (Operador)</label>
+                                <input type="text" id="receiverId" placeholder="507f1f77bcf86cd799439012">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Contenido</label>
+                            <textarea id="messagContent" placeholder="¿Disponible para el 25 de junio?"></textarea>
+                        </div>
+                        <button class="btn" onclick="enviarMensaje()">Enviar</button>
+                    `;
+                    break;
+
+                case 'conversacion':
+                    formulario.innerHTML = `
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>ID del Usuario 1</label>
+                                <input type="text" id="userId1" placeholder="507f1f77bcf86cd799439011">
+                            </div>
+                            <div class="form-group">
+                                <label>ID del Usuario 2</label>
+                                <input type="text" id="userId2" placeholder="507f1f77bcf86cd799439012">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="obtenerConversacion()">Obtener Conversación</button>
+                    `;
+                    break;
+
+                case 'inbox':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Usuario</label>
+                            <input type="text" id="userIdInbox" placeholder="507f1f77bcf86cd799439012">
+                        </div>
+                        <button class="btn" onclick="obtenerInbox()">Obtener Bandeja</button>
+                    `;
+                    break;
+
+                case 'enviados':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Usuario</label>
+                            <input type="text" id="userIdSent" placeholder="507f1f77bcf86cd799439011">
+                        </div>
+                        <button class="btn" onclick="obtenerEnviados()">Obtener Enviados</button>
+                    `;
+                    break;
+
+                case 'obtener':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Mensaje</label>
+                            <input type="text" id="msgId" placeholder="507f1f77bcf86cd799439016">
+                        </div>
+                        <button class="btn" onclick="obtenerMensaje()">Obtener</button>
+                    `;
+                    break;
+
+                case 'marcar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Mensaje</label>
+                            <input type="text" id="msgIdRead" placeholder="507f1f77bcf86cd799439016">
+                        </div>
+                        <button class="btn" onclick="marcarComoLeido()">Marcar como Leído</button>
+                    `;
+                    break;
+
+                case 'eliminar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Mensaje</label>
+                            <input type="text" id="msgIdDelete" placeholder="507f1f77bcf86cd799439016">
+                        </div>
+                        <button class="btn" onclick="eliminarMensaje()">Eliminar</button>
+                    `;
+                    break;
+            }
+        }
+
+        async function enviarMensaje() {
+            const data = {
+                sender_id: document.getElementById('senderId').value,
+                receiver_id: document.getElementById('receiverId').value,
+                content: document.getElementById('messagContent').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/messages/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseMensaje');
+            } catch (error) {
+                mostrarError(error, 'responseMensaje');
+            }
+        }
+
+        async function obtenerConversacion() {
+            const userId1 = document.getElementById('userId1').value;
+            const userId2 = document.getElementById('userId2').value;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/conversation/${userId1}/${userId2}`);
+                mostrarRespuesta(response, 'responseMensaje');
+            } catch (error) {
+                mostrarError(error, 'responseMensaje');
+            }
+        }
+
+        async function obtenerInbox() {
+            const userIdInbox = document.getElementById('userIdInbox').value;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/inbox/${userIdInbox}`);
+                mostrarRespuesta(response, 'responseMensaje');
+            } catch (error) {
+                mostrarError(error, 'responseMensaje');
+            }
+        }
+
+        async function obtenerEnviados() {
+            const userIdSent = document.getElementById('userIdSent').value;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/sent/${userIdSent}`);
+                mostrarRespuesta(response, 'responseMensaje');
+            } catch (error) {
+                mostrarError(error, 'responseMensaje');
+            }
+        }
+
+        async function obtenerMensaje() {
+            const msgId = document.getElementById('msgId').value;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/${msgId}`);
+                mostrarRespuesta(response, 'responseMensaje');
+            } catch (error) {
+                mostrarError(error, 'responseMensaje');
+            }
+        }
+
+        async function marcarComoLeido() {
+            const msgIdRead = document.getElementById('msgIdRead').value;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/${msgIdRead}/mark-as-read`, { method: 'PUT' });
+                mostrarRespuesta(response, 'responseMensaje');
+            } catch (error) {
+                mostrarError(error, 'responseMensaje');
+            }
+        }
+
+        async function eliminarMensaje() {
+            const msgIdDelete = document.getElementById('msgIdDelete').value;
+            if (!confirm('¿Estás seguro de que deseas eliminar este mensaje?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/${msgIdDelete}`, { method: 'DELETE' });
+                mostrarRespuesta(response, 'responseMensaje');
+            } catch (error) {
+                mostrarError(error, 'responseMensaje');
+            }
+        }
+
+        // UTILIDADES
+        async function verificarHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                mostrarRespuesta(response, 'responseUtilidades');
+            } catch (error) {
+                mostrarError(error, 'responseUtilidades');
+            }
+        }
+
+        async function obtenerOperadoresPendientes() {
+            try {
+                const response = await fetch(`${API_URL}/users/pending-operators/`);
+                mostrarRespuesta(response, 'responseUtilidades');
+            } catch (error) {
+                mostrarError(error, 'responseUtilidades');
+            }
+        }
+
+        async function obtenerPorRol() {
+            const rol = document.getElementById('rolFiltro').value;
+            try {
+                const response = await fetch(`${API_URL}/users/by-role/${rol}`);
+                mostrarRespuesta(response, 'responseUtilidades');
+            } catch (error) {
+                mostrarError(error, 'responseUtilidades');
+            }
+        }
+
+        // SERVICIOS (Operadores)
+        function mostrarFormuarioServicio() {
+            const accion = document.getElementById('servicioAccion').value;
+            const formulario = document.getElementById('formularioServicio');
+            const response = document.getElementById('responseServicio');
+            response.style.display = 'none';
+
+            switch(accion) {
+                case 'crear':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Operador</label>
+                            <input type="text" id="svcOperatorId" placeholder="507f1f77bcf86cd799439012">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre del Servicio</label>
+                            <input type="text" id="svcName" placeholder="Senderismo en la Montaña">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea id="svcDesc"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio</label>
+                            <input type="number" id="svcPrice" step="0.01" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Ubicación</label>
+                            <input type="text" id="svcLocation">
+                        </div>
+                        <button class="btn" onclick="crearServicio()">Crear Servicio</button>
+                    `;
+                    break;
+
+                case 'listar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Operador (opcional)</label>
+                            <input type="text" id="svcOperatorFilter" placeholder="">
+                        </div>
+                        <button class="btn" onclick="listarServicios()">Listar Servicios</button>
+                    `;
+                    break;
+
+                case 'obtener':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Servicio</label>
+                            <input type="text" id="svcIdGet" placeholder="507f1f77bcf86cd799439099">
+                        </div>
+                        <button class="btn" onclick="obtenerServicio()">Obtener</button>
+                    `;
+                    break;
+
+                case 'actualizar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Servicio</label>
+                            <input type="text" id="svcIdUpdate" placeholder="507f1f77bcf86cd799439099">
+                        </div>
+                        <div class="form-group">
+                            <label>ID del Operador (propietario)</label>
+                            <input type="text" id="svcOperatorAuth" placeholder="507f1f77bcf86cd799439012">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre (opcional)</label>
+                            <input type="text" id="svcNameUpdate">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción (opcional)</label>
+                            <textarea id="svcDescUpdate"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio (opcional)</label>
+                            <input type="number" id="svcPriceUpdate" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Disponible</label>
+                            <select id="svcAvailableUpdate">
+                                <option value="true">True</option>
+                                <option value="false">False</option>
+                            </select>
+                        </div>
+                        <button class="btn" onclick="actualizarServicio()">Actualizar</button>
+                    `;
+                    break;
+
+                case 'eliminar':
+                    formulario.innerHTML = `
+                        <div class="form-group">
+                            <label>ID del Servicio</label>
+                            <input type="text" id="svcIdDelete" placeholder="507f1f77bcf86cd799439099">
+                        </div>
+                        <div class="form-group">
+                            <label>ID del Operador (propietario)</label>
+                            <input type="text" id="svcOperatorDelete" placeholder="507f1f77bcf86cd799439012">
+                        </div>
+                        <button class="btn" onclick="eliminarServicio()">Eliminar</button>
+                    `;
+                    break;
+            }
+        }
+
+        async function crearServicio() {
+            const data = {
+                operator_id: document.getElementById('svcOperatorId').value,
+                name: document.getElementById('svcName').value,
+                description: document.getElementById('svcDesc').value,
+                price: parseFloat(document.getElementById('svcPrice').value) || 0,
+                location: document.getElementById('svcLocation').value || undefined,
+                available: true
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/services/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseServicio');
+            } catch (error) {
+                mostrarError(error, 'responseServicio');
+            }
+        }
+
+        async function listarServicios() {
+            const op = document.getElementById('svcOperatorFilter').value;
+            let url = `${API_URL}/services/`;
+            if (op) url += `?operator_id=${encodeURIComponent(op)}`;
+            try {
+                const response = await fetch(url);
+                mostrarRespuesta(response, 'responseServicio');
+            } catch (error) {
+                mostrarError(error, 'responseServicio');
+            }
+        }
+
+        async function obtenerServicio() {
+            const id = document.getElementById('svcIdGet').value;
+            try {
+                const response = await fetch(`${API_URL}/services/${id}`);
+                mostrarRespuesta(response, 'responseServicio');
+            } catch (error) {
+                mostrarError(error, 'responseServicio');
+            }
+        }
+
+        async function actualizarServicio() {
+            const id = document.getElementById('svcIdUpdate').value;
+            const operatorAuth = document.getElementById('svcOperatorAuth').value;
+            const data = {};
+            if (document.getElementById('svcNameUpdate').value) data.name = document.getElementById('svcNameUpdate').value;
+            if (document.getElementById('svcDescUpdate').value) data.description = document.getElementById('svcDescUpdate').value;
+            if (document.getElementById('svcPriceUpdate').value) data.price = parseFloat(document.getElementById('svcPriceUpdate').value);
+            const avail = document.getElementById('svcAvailableUpdate').value;
+            if (avail) data.available = avail === 'true';
+
+            try {
+                const response = await fetch(`${API_URL}/services/${id}?operator_id=${encodeURIComponent(operatorAuth)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                mostrarRespuesta(response, 'responseServicio');
+            } catch (error) {
+                mostrarError(error, 'responseServicio');
+            }
+        }
+
+        async function eliminarServicio() {
+            const id = document.getElementById('svcIdDelete').value;
+            const operatorId = document.getElementById('svcOperatorDelete').value;
+            if (!confirm('¿Eliminar servicio?')) return;
+            try {
+                const response = await fetch(`${API_URL}/services/${id}?operator_id=${encodeURIComponent(operatorId)}`, {
+                    method: 'DELETE'
+                });
+                mostrarRespuesta(response, 'responseServicio');
+            } catch (error) {
+                mostrarError(error, 'responseServicio');
+            }
+        }
+
+        // FUNCIONES AUXILIARES
+        async function mostrarRespuesta(response, elementId) {
+            const responseEl = document.getElementById(elementId);
+            const data = await response.json();
+
+            if (response.ok) {
+                responseEl.className = 'response success';
+                responseEl.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } else {
+                responseEl.className = 'response error';
+                responseEl.innerHTML = `<pre>Error ${response.status}: ${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            responseEl.style.display = 'block';
+        }
+
+        function mostrarError(error, elementId) {
+            const responseEl = document.getElementById(elementId);
+            responseEl.className = 'response error';
+            responseEl.innerHTML = `<pre>Error de conexión: ${error.message}</pre>`;
+            responseEl.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

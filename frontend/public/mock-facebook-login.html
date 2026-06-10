@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facebook - Iniciar sesión</title>
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .header {
+      background-color: #1877f2;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .header svg {
+      width: 100px;
+      height: 20px;
+      fill: white;
+    }
+    .main-container {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 12px 28px 0 rgba(0, 0, 0, 0.2), 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+      width: 460px;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1c1e21;
+      margin: 0 0 12px 0;
+      border-bottom: 1px solid #dadde1;
+      padding-bottom: 14px;
+    }
+    .prompt-box {
+      background-color: #ebf5ff;
+      border: 1px solid #a3d1ff;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .prompt-icon {
+      width: 24px;
+      height: 24px;
+      fill: #1877f2;
+      flex-shrink: 0;
+    }
+    .prompt-text {
+      font-size: 13px;
+      color: #050505;
+      margin: 0;
+      line-height: 1.4;
+    }
+    .prompt-text span {
+      font-weight: 600;
+    }
+    .profile-list {
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-grow: 1;
+    }
+    .profile-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid #dadde1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+    .profile-item:hover {
+      background-color: #f5f6f7;
+      border-color: #8d949e;
+    }
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin-right: 16px;
+      object-fit: cover;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .profile-details {
+      flex-grow: 1;
+    }
+    .profile-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1c1e21;
+      margin: 0 0 2px 0;
+    }
+    .profile-email {
+      font-size: 12px;
+      color: #606770;
+      margin: 0;
+    }
+    .btn-login-profile {
+      background-color: #1877f2;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-login-profile:hover {
+      background-color: #166fe5;
+    }
+    .other-account-link {
+      color: #1877f2;
+      font-size: 14px;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      display: block;
+      margin-top: 10px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+    }
+    .other-account-link:hover {
+      text-decoration: underline;
+    }
+    /* Form style */
+    .form-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex-grow: 1;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dadde1;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: #1877f2;
+      box-shadow: 0 0 0 2px #e7f3ff;
+    }
+    .form-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: auto;
+      border-top: 1px solid #dadde1;
+      padding-top: 16px;
+    }
+    .btn {
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-blue {
+      background-color: #1877f2;
+      color: white;
+    }
+    .btn-blue:hover {
+      background-color: #166fe5;
+    }
+    .btn-gray {
+      background-color: #e4e6eb;
+      color: #050505;
+    }
+    .btn-gray:hover {
+      background-color: #d8dadf;
+    }
+    /* Spinner overlay */
+    .loader-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #1877f2;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loader-text {
+      font-size: 14px;
+      color: #606770;
+      font-weight: 600;
+    }
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #737373;
+      padding: 20px 0;
+      background-color: #ffffff;
+      border-top: 1px solid #e5e5e5;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <!-- Facebook Text Logo SVG -->
+    <svg viewBox="0 0 120 30" width="100" height="25">
+      <path d="M14.5 22.3h-4.3v-9.3H6.8V9.5h3.4V7.2c0-3.4 2.1-5.2 5.1-5.2 1.4 0 2.7.1 3 .1v3.5h-2.1c-1.6 0-2 .8-2 1.9v2.5h3.9l-.5 3.5h-3.4v9.3zM25.7 15.6c0-2.4 1.8-3.7 4.1-3.7.9 0 1.7.2 2.1.4l-.5 3.2c-.3-.2-.7-.3-1.2-.3-1.1 0-1.7.6-1.7 1.8v1.9h2.9v3.4h-2.9v9.3h-3.8v-9.3h-1.9v-3.4h1.9v-3.6zM46.7 22.3v-1.8c-.8 1.3-2.3 2.1-4.2 2.1-3.2 0-5.4-2.3-5.4-5.8 0-3.6 2.3-5.9 5.5-5.9 1.9 0 3.3.9 4.1 2.1v-1.7h3.8v11H46.7zm-4.7-8.1c-1.8 0-3.1 1.2-3.1 3s1.3 3 3.1 3 3.1-1.2 3.1-3-1.3-3-3.1-3zM59.3 12.9c0-3.6 2.5-6.1 6.1-6.1s6.1 2.5 6.1 6.1-2.5 6.1-6.1 6.1-6.1-2.5-6.1-6.1zm8.3 0c0-1.8-1-2.9-2.2-2.9s-2.2 1.1-2.2 2.9 1 2.9 2.2 2.9 2.2-1.1 2.2-2.9zM79.2 12.9c0-3.6 2.5-6.1 6.1-6.1s6.1 2.5 6.1 6.1-2.5 6.1-6.1 6.1-6.1-2.5-6.1-6.1zm8.3 0c0-1.8-1-2.9-2.2-2.9s-2.2 1.1-2.2 2.9 1 2.9 2.2 2.9 2.2-1.1 2.2-2.9zM98.6 15.6c0-3.4-2.1-5.2-5.1-5.2-1.8 0-3.3.9-4.1 2.1v-9.3h-3.8v22.3h3.8v-1.8c.8 1.3 2.3 2.1 4.1 2.1 3 0 5.1-1.8 5.1-5.2zm-4.8 3c-1.4 0-2.3-1.1-2.3-2.6s.9-2.6 2.3-2.6 2.3 1.1 2.3 2.6c0 1.5-.9 2.6-2.3 2.6z"/>
+    </svg>
+  </div>
+
+  <div class="main-container">
+    <div class="card">
+      <h2 class="title">Iniciar sesión con Facebook</h2>
+
+      <div id="profilesView">
+        <div class="prompt-box">
+          <svg class="prompt-icon" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+          <p class="prompt-text">
+            <span>Tadó Ecotur</span> solicita acceso a tu nombre, foto de perfil y dirección de correo electrónico. Elige una cuenta para continuar.
+          </p>
+        </div>
+
+        <div class="profile-list" id="profilesList">
+          <!-- Facebook mock profiles will go here -->
+        </div>
+
+        <button type="button" class="other-account-link" id="btnUseOther">
+          Iniciar sesión con otra cuenta de Facebook
+        </button>
+      </div>
+
+      <!-- Custom Account Form (Hidden initially) -->
+      <div id="formView" style="display: none; flex-direction: column; flex-grow: 1;">
+        <p class="prompt-text" style="color: #606770; margin-bottom: 20px;">
+          Ingresa los datos del perfil de Facebook con el que deseas ingresar a Tadó Ecotur:
+        </p>
+        <form id="customProfileForm" class="form-container">
+          <input type="text" id="fullName" class="form-input" required placeholder="Nombre completo">
+          <input type="email" id="email" class="form-input" required placeholder="Correo electrónico o número de celular">
+          
+          <div class="form-buttons">
+            <button type="button" class="btn btn-gray" id="btnBack">Atrás</button>
+            <button type="submit" class="btn btn-blue">Iniciar sesión</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Loader (Hidden initially) -->
+      <div class="loader-overlay" id="loader" style="display: none;">
+        <div class="spinner"></div>
+        <div class="loader-text" id="loaderText">Conectando...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Facebook © 2026 · Ayuda · Privacidad · Condiciones
+  </div>
+
+  <script>
+    const mockProfiles = [
+      { name: 'Sharli Chocó', email: 'sharli.choco@facebook.com', image: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80' },
+      { name: 'Marie Dubois', email: 'marie.dubois@facebook.com', image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80' }
+    ];
+
+    const profilesList = document.getElementById('profilesList');
+    const profilesView = document.getElementById('profilesView');
+    const formView = document.getElementById('formView');
+    const loader = document.getElementById('loader');
+    const loaderText = document.getElementById('loaderText');
+    const btnUseOther = document.getElementById('btnUseOther');
+    const btnBack = document.getElementById('btnBack');
+    const customForm = document.getElementById('customProfileForm');
+
+    // Load mock profiles
+    mockProfiles.forEach(profile => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'profile-item';
+      button.innerHTML = `
+        <img class="avatar" src="${profile.image}" alt="${profile.name}">
+        <div class="profile-details">
+          <p class="profile-name">${profile.name}</p>
+          <p class="profile-email">${profile.email}</p>
+        </div>
+        <span class="btn-login-profile">Continuar</span>
+      `;
+      button.onclick = () => selectProfile(profile.email, profile.name, profile.image);
+      profilesList.appendChild(button);
+    });
+
+    btnUseOther.onclick = () => {
+      profilesView.style.display = 'none';
+      formView.style.display = 'flex';
+    };
+
+    btnBack.onclick = () => {
+      formView.style.display = 'none';
+      profilesView.style.display = 'block';
+    };
+
+    customForm.onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('fullName').value;
+      const email = document.getElementById('email').value;
+      const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877f2&color=fff`;
+      selectProfile(email, name, avatarUrl);
+    };
+
+    function selectProfile(email, name, avatar) {
+      loaderText.innerText = "Accediendo a través de Facebook...";
+      loader.style.display = 'flex';
+
+      setTimeout(() => {
+        if (window.opener) {
+          window.opener.postMessage({
+            type: 'social-login-success',
+            provider: 'Facebook',
+            email: email,
+            name: name,
+            avatar: avatar,
+            token: 'mock-facebook-token-' + Math.random().toString(36).substr(2)
+          }, window.location.origin);
+        }
+        window.close();
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
