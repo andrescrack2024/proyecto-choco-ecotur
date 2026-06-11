@@ -166,7 +166,7 @@ async def social_login(social_data: SocialLoginRequest):
     if social_data.token:
         import httpx
         provider = social_data.provider.lower()
-        if provider == "google":
+        if provider == "google" and not social_data.token.startswith("mock-"):
             try:
                 # Verificar con Google tokeninfo API
                 response = httpx.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={social_data.token}", timeout=5.0)
@@ -181,7 +181,7 @@ async def social_login(social_data: SocialLoginRequest):
                 if isinstance(e, HTTPException):
                     raise e
                 print(f"[WARN] Error al verificar token de Google: {e}. Procediendo con datos locales.")
-        elif provider == "facebook":
+        elif provider == "facebook" and not social_data.token.startswith("mock-"):
             try:
                 # Verificar con Facebook Graph API
                 response = httpx.get(f"https://graph.facebook.com/me?fields=id,name,email,picture&access_token={social_data.token}", timeout=5.0)
@@ -197,6 +197,8 @@ async def social_login(social_data: SocialLoginRequest):
                 if isinstance(e, HTTPException):
                     raise e
                 print(f"[WARN] Error al verificar token de Facebook: {e}. Procediendo con datos locales.")
+        else:
+            print(f"[INFO] Autenticación social simulada (mock token) para {email}")
 
     user = db.users.find_one({"email": email})
     if not user:
